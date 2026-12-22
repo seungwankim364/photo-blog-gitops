@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: localstack-deploy
+  namespace: app
+spec:
+  selector:
+    matchLabels:
+      app: localstack # has to match .spec.template.metadata.labels
+  replicas: 1 # by default is 1
+  template:
+    metadata:
+      labels:
+        app: localstack # has to match .spec.selector.matchLabels
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: localstack
+        image: localstack/localstack:2026.11.1
+        env:
+        - name: LOCALSTACK_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: photoblog-secrets
+              key: LOCALSTACK_AUTH_TOKEN
+        - name: SERVICES
+          value: s3,sqs
+        - name: AWS_DEFAULT_REGION
+          value: ap-northeast-2
+        - name: LOCALSTACK_HOST
+          value: localstack.app.svc.cluster.local:4566
+        - name: SQS_ENDPOINT_STRATEGY
+          value: path
+        ports:
+        - containerPort: 4566
+          name: localstack
+        readinessProbe:
+          httpGet:
+            path: /_localstack/health
+            port: 4566
+          periodSeconds: 5
+        volumeMounts:
+        - name: localstack-init-vol
+          mountPath: /etc/localstack/init/ready.d
+      volumes:
+        - name: localstack-init-vol
+          configMap:
+            name: localstack-init
+            defaultMode: 0755

@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  namespace: app
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  template:
+    spec:
+      containers:
+      - name: alembic-migrate
+        image: photoblog-api:dev
+        envFrom:
+        - secretRef:
+            name: photoblog-secrets
+        env:
+        - name: DATABASE_URL
+          value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@db:5432/$(POSTGRES_DB)
+        command: ["alembic",  "upgrade", "head"]
+      restartPolicy: Never
+  backoffLimit: 3
