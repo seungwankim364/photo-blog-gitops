@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-deploy
+  namespace: app
+spec:
+  selector:
+    matchLabels:
+      app: api # has to match .spec.template.metadata.labels
+  replicas: 1 # by default is 1
+  template:
+    metadata:
+      labels:
+        app: api # has to match .spec.selector.matchLabels
+    spec:
+      containers:
+      - name: photoblog-api
+        image: photoblog-api:dev
+        envFrom:
+        - secretRef:
+            name: photoblog-secrets
+        env:
+        - name: DATABASE_URL
+          value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@db:5432/$(POSTGRES_DB)
+        - name: STORAGE_BACKEND
+          value: s3
+        - name: S3_ENDPOINT_URL
+          value: http://localstack:4566
+        - name: SQS_ENDPOINT_URL
+          value: http://localstack:4566
+        - name: AWS_ACCESS_KEY_ID
+          value: test
+        - name: AWS_SECRET_ACCESS_KEY
+          value: test
+        - name: AWS_REGION
+          value: ap-northeast-2
+        ports:
+        - containerPort: 8000
+          name: http
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8000
+          periodSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8000
+          periodSeconds: 5
+          

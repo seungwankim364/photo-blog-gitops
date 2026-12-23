@@ -1,0 +1,161 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: upload-worker-deploy
+  namespace: workers
+spec:
+  selector:
+    matchLabels:
+      app: upload-worker # has to match .spec.template.metadata.labels
+  replicas: 1 # by default is 1
+  template:
+    metadata:
+      labels:
+        app: upload-worker # has to match .spec.selector.matchLabels
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: upload-worker
+        image: photoblog-worker:dev
+        command: ["python", "-m", "app.workers.upload_worker"]
+        envFrom:
+        - secretRef:
+            name: photoblog-secrets
+        env:
+        - name: DATABASE_URL
+          value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@db.app.svc.cluster.local:5432/$(POSTGRES_DB)
+        - name: STORAGE_BACKEND
+          value: s3
+        - name: S3_ENDPOINT_URL
+          value: http://localstack.app.svc.cluster.local:4566
+        - name: SQS_ENDPOINT_URL
+          value: http://localstack.app.svc.cluster.local:4566
+        - name: AWS_ACCESS_KEY_ID
+          value: test
+        - name: AWS_SECRET_ACCESS_KEY
+          value: test
+        - name: AWS_REGION
+          value: ap-northeast-2
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analyze-worker-deploy
+  namespace: workers
+spec:
+  selector:
+    matchLabels:
+      app: analyze-worker # has to match .spec.template.metadata.labels
+  replicas: 1 # by default is 1
+  template:
+    metadata:
+      labels:
+        app: analyze-worker # has to match .spec.selector.matchLabels
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: analyze-worker
+        image: photoblog-worker:dev
+        command: ["python", "-m", "app.workers.analyze_worker"]
+        envFrom:
+        - secretRef:
+            name: photoblog-secrets
+        env:
+        - name: DATABASE_URL
+          value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@db.app.svc.cluster.local:5432/$(POSTGRES_DB)
+        - name: STORAGE_BACKEND
+          value: s3
+        - name: S3_ENDPOINT_URL
+          value: http://localstack.app.svc.cluster.local:4566
+        - name: SQS_ENDPOINT_URL
+          value: http://localstack.app.svc.cluster.local:4566
+        - name: AWS_ACCESS_KEY_ID
+          value: test
+        - name: AWS_SECRET_ACCESS_KEY
+          value: test
+        - name: AWS_REGION
+          value: ap-northeast-2
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: straighten-worker-deploy
+  namespace: workers
+spec:
+  selector:
+    matchLabels:
+      app: straighten-worker # has to match .spec.template.metadata.labels
+  replicas: 1 # by default is 1
+  template:
+    metadata:
+      labels:
+        app: straighten-worker # has to match .spec.selector.matchLabels
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: straighten-worker
+        image: photoblog-worker:dev
+        command: ["python", "-m", "app.workers.straighten_worker"]
+        envFrom:
+        - secretRef:
+            name: photoblog-secrets
+        env:
+        - name: DATABASE_URL
+          value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@db.app.svc.cluster.local:5432/$(POSTGRES_DB)
+        - name: STORAGE_BACKEND
+          value: s3
+        - name: S3_ENDPOINT_URL
+          value: http://localstack.app.svc.cluster.local:4566
+        - name: SQS_ENDPOINT_URL
+          value: http://localstack.app.svc.cluster.local:4566
+        - name: AWS_ACCESS_KEY_ID
+          value: test
+        - name: AWS_SECRET_ACCESS_KEY
+          value: test
+        - name: AWS_REGION
+          value: ap-northeast-2
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: compose-worker-deploy
+  namespace: workers
+spec:
+  selector:
+    matchLabels:
+      app: compose-worker # has to match .spec.template.metadata.labels
+  replicas: 1 # by default is 1
+  template:
+    metadata:
+      labels:
+        app: compose-worker # has to match .spec.selector.matchLabels
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: compose-worker
+        image: photoblog-worker:dev
+        command: ["python", "-m", "app.workers.compose_worker"]
+        envFrom:
+        - secretRef:
+            name: photoblog-secrets
+        env:
+        - name: DATABASE_URL
+          value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@db.app.svc.cluster.local:5432/$(POSTGRES_DB)
+        - name: STORAGE_BACKEND
+          value: s3
+        - name: S3_ENDPOINT_URL
+          value: http://localstack.app.svc.cluster.local:4566
+        - name: SQS_ENDPOINT_URL
+          value: http://localstack.app.svc.cluster.local:4566
+        - name: AWS_ACCESS_KEY_ID
+          value: test
+        - name: AWS_SECRET_ACCESS_KEY
+          value: test
+        - name: AWS_REGION
+          value: ap-northeast-2
