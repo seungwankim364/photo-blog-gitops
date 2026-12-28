@@ -1,10 +1,14 @@
+{{- if .Values.localstack.enabled }}
+
 apiVersion: v1
 kind: Service
 metadata:
   name: localstack
-  namespace: app
+  namespace: {{ .Release.Namespace }}
 spec:
   selector:
     app: localstack
   ports:
   - port: 4566
+
+{{- end }}

@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: api-deploy
-  namespace: app
+  namespace: {{ .Release.Namespace }}
 spec:
   selector:
     matchLabels:
@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: photoblog-api
-        image: photoblog-api:dev
+        image: {{ .Values.images.api }}
         envFrom:
         - secretRef:
             name: photoblog-secrets

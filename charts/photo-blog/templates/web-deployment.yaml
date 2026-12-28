@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web-deploy
-  namespace: app
+  namespace: {{ .Release.Namespace }}
 spec:
   selector:
     matchLabels:
@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: photoblog-web
-        image: photoblog-web:dev
+        image: {{ .Values.images.web }}
         env:
         - name: API_INTERNAL_URL
           value: http://api:8000

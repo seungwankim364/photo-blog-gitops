@@ -2,7 +2,7 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: migrate
-  namespace: app
+  namespace: {{ .Release.Namespace }}
   annotations:
     "helm.sh/hook": post-install,post-upgrade
     "helm.sh/hook-delete-policy": before-hook-creation
@@ -11,7 +11,7 @@ spec:
     spec:
       containers:
       - name: alembic-migrate
-        image: photoblog-api:dev
+        image: {{ .Values.images.api }}
         envFrom:
         - secretRef:
             name: photoblog-secrets
